@@ -12,7 +12,7 @@ As an example of Docker's build caching at work, let's rebuild the image from sc
 
 ```shell
 $ time docker build --no-cache -t localhost/hello-world-ws:latest .
-[1/2] STEP 1/5: FROM public.ecr.aws/docker/library/rust:1.100.0-slim-trixie AS build
+[1/2] STEP 1/5: FROM public.ecr.aws/docker/library/rust:1.100.1-slim-trixie AS build
 [1/2] STEP 2/5: RUN rustup target add x86_64-unknown-linux-musl
 ... Lots of compilation steps omitted
 Successfully tagged localhost/hello-world-ws:latest
@@ -23,7 +23,7 @@ And now build the image again, ensuring to omit the `--no-cache` option this tim
 
 ```shell
 $ time docker build -t localhost/hello-world-ws:latest .
-[1/2] STEP 1/5: FROM public.ecr.aws/docker/library/rust:1.100.0-slim-trixie AS build
+[1/2] STEP 1/5: FROM public.ecr.aws/docker/library/rust:1.100.1-slim-trixie AS build
 [1/2] STEP 2/5: RUN rustup target add x86_64-unknown-linux-musl
 --> Using cache c936677250ecbf5b822d0b10230a60786a21fd0ce276b57ecfa3ed85202be5d4
 --> c936677250ec
@@ -40,7 +40,7 @@ If you make a trivial change to the contents of the working directory then the `
 ```shell
 $ touch dummy.txt
 $ time docker build -t localhost/hello-world-ws:latest .
-[1/2] STEP 1/5: FROM public.ecr.aws/docker/library/rust:1.100.0-slim-trixie AS build
+[1/2] STEP 1/5: FROM public.ecr.aws/docker/library/rust:1.100.1-slim-trixie AS build
 [1/2] STEP 2/5: RUN rustup target add x86_64-unknown-linux-musl
 --> Using cache 14a2546c4a9cc46331a9ada0fb9e41ad1e89c7627eb5c7d8f8df54aa79934c81
 --> 14a2546c4a9c
