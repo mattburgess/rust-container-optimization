@@ -31,9 +31,12 @@ mimalloc = { git = "https://github.com/microsoft/mimalloc", tag = "v3.7.2", feat
 
 Now configure mimalloc to be the global allocator by adding the following to the top of `src/main.rs`:
 
-```rust
-use mimalloc::MiMalloc;
+```rust,noplayground
+{{#include main.allocation-optimisation.rs:2:5}}
+```
 
-#[global_allocator]
-static GLOBAL: MiMalloc = MiMalloc;
+Finally, update the `Containerfile` so that the compiler that's required to build `mimalloc` is available. Add the following to the `chef` stage, right after `cargo-chef` is installed:
+
+```dockerfile
+{{#include Containerfile.allocation-optimization:17:19}}
 ```
