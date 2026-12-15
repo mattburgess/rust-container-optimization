@@ -7,7 +7,7 @@ Reliably statically linking our executable is made much easier by using the `mus
 The `Containerfile` below installs the `musl` target for Rust and instructs the compiler to cross-compile to that target.
 
 ```dockerfile
-{{# static-linking/Containerfile}}
+{{#include static-linking/Containerfile}}
 ```
 
 Build the image as usual:
