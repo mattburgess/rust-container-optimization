@@ -20,7 +20,7 @@ It's also important to note that the `rust` image is available in both Debian an
 
 ## Mitigating docker.io rate limits
 
-docker.io rate limits unauthenticated image pulls to 10 per hour per IPv4 address / IPv6 /64 subnet. That is incredibly restrictive for pretty much anyone, but is a particularly acute problem for developers whose machines are  located behind a corporate proxy and for CI systems.
+docker.io rate limits unauthenticated image pulls to 10 per hour per IPv4 address or IPv6 /64 subnet. That is incredibly restrictive for pretty much anyone, but is a particularly acute problem for developers whose machines are  located behind a corporate proxy and for CI systems.
 
 There are a number of techniques that can be used to mitigate docker.io's throttling:
 
@@ -41,7 +41,7 @@ For our initial attempt at size reduction, we'll use the `slim` variant of the R
 Given all of the advice above, the resultant `Containerfile` is given below:
 
 ```dockerfile
-{{#include Containerfile.dependencies}}
+{{#include pinning-base-images/Containerfile}}
 ```
 
 And the results?

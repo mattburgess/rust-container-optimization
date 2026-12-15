@@ -2,7 +2,6 @@
 FROM public.ecr.aws/docker/library/rust:1.100.1-slim-trixie AS builder
 COPY . .
 RUN cargo build --release
-RUN ldd /target/release/hello-world
 
 FROM scratch
 COPY --from=builder \

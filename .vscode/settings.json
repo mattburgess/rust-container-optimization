@@ -1,0 +1,10 @@
+{
+  "rust-analyzer.linkedProjects": [
+    "src/hello-world/hello-world/Cargo.toml",
+    "src/hello-world/release-builds/Cargo.toml",
+    "src/hello-world/pinning-base-images/Cargo.toml",
+    "src/hello-world/multi-stage-builds/Cargo.toml",
+    "src/hello-world/static-linking/Cargo.toml",
+    "src/hello-world-ws/production-readiness/Cargo.toml"
+  ]
+}

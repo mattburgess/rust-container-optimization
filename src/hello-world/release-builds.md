@@ -7,17 +7,12 @@ At the moment, the compiled binary inside our image is 4.4MiB. By providing a fe
 Cargo's configuration file, `Cargo.toml` can be used to change the options that the Rust toolchain is invoked with and some of these can have substantial effects on the resultant binary size. Append the following to your hello-world's default `Cargo.toml` file:
 
 ```toml
-[profile.release]
-panic = "abort"
-debug = "line-tables-only"
-split-debuginfo = "packed"
-lto = true
-codegen-units = 1
+{{#include release-builds/Cargo.toml:6:11}}
 ```
 
 ### `panic = "abort"`
 
-Instead of unwinding the stack during a panic, this setting immediately terminates the process. Because the binary is running within a container, the application will exit instantly, allowing the container runtime to quickly detect the failure, log the exit code, and start a fresh container.
+Instead of unwinding the stack during a panic, using this setting will cause the process to be terminated immediately. Because the binary is running within a container, the application will exit instantly, allowing the container runtime to quickly detect the failure, log the exit code, and start a fresh container.
 
 Using `abort` instead of the default `unwind` removes structural constraints that would otherwise limit compiler optimization:
 
@@ -54,7 +49,7 @@ As we're not targeting a resource constrained execution environment, such as emb
 Adjust the `cargo build` command in your `Containerfile` to instruct it to use the `release` profile. Note that the `ENTRYPOINT` needs to be updated too, as the profile name is included in the output directory structure:
 
 ```dockerfile
-{{#include Containerfile.release-builds}}
+{{#include release-builds/Containerfile}}
 ```
 
 Build the container again and confirm it works:

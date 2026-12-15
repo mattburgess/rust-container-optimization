@@ -27,7 +27,7 @@ Hello, world!
 In order to compile our Rust source code into a container image, we'll need a source image that contains the Rust compiler and associated tools. Create a  `Containerfile` that references the upstream Rust project's container image and compiles the "Hello World" program:
 
 ```dockerfile
-{{#include Containerfile.hello-world}}
+{{#include hello-world/Containerfile}}
 ```
 
 Now build our first image and run it to confirm it works as expected:

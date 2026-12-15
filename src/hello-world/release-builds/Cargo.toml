@@ -1,0 +1,13 @@
+[package]
+name = "hello-world"
+version = "0.1.0"
+edition = "2024"
+
+[profile.release]
+panic = "abort"
+debug = "line-tables-only"
+split-debuginfo = "packed"
+lto = true
+codegen-units = 1
+
+[dependencies]

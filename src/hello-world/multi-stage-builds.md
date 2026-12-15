@@ -5,7 +5,7 @@ A multi-stage container build process allows our final container image to use a 
 The `Containerfile` below shows a simple multi-stage build:
 
 ```dockerfile
-{{#include Containerfile.multi-stage-builds}}
+{{#include multi-stage-builds/Containerfile.simple}}
 ```
 
 Note that the build process remains the same as before:
@@ -50,7 +50,7 @@ $ docker run localhost/hello-world:latest
 The `missing dynamic library?` error is the smoking gun! By default, the Rust toolchain creates binaries that are dynamically linked to any required supporting libraries. Even a program as simple as our "Hello World" needs some assistance to print a message to the console. So, how do we find out what libraries we also need to copy into the image? The `ldd` program is designed for exactly this purpose, and we can run it from inside the `build` stage after the binary has been compiled:
 
 ```dockerfile
-{{#include Containerfile.multi-stage-builds-ldd}}
+{{#include multi-stage-builds/Containerfile.ldd}}
 ```
 
 Running the usual `docker build` command prints out the following:
@@ -66,7 +66,7 @@ Running the usual `docker build` command prints out the following:
 Now we have a full list of what the binary requires, we can adjust the Containerfile and try again:
 
 ```dockerfile
-{{#include Containerfile.multi-stage-builds-libs}}
+{{#include multi-stage-builds/Containerfile}}
 ```
 
 ```shell
