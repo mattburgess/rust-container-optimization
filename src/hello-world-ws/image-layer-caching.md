@@ -59,16 +59,7 @@ The first way we have of preventing unnecessary cache invalidation is by not cop
 The `.dockerignore` file can be used to explicitly omit files and directories from being copied into the Docker build context. Instead of maintaining a deny list of files that we don't want to be copied, we instead explicitly allow files that we know are required to build and run the application. This prevents any accidental or temporary local files from invalidating the build cache:
 
 ```txt
-# Prevent cache-busting Docker layers by omitting unrelated files from the
-# build context
-
-# Ignore everything by default
-*
-
-# Allow just enough for the Rust code to build
-!Cargo.toml
-!Cargo.lock
-!src/
+{{#include image-layer-caching/.dockerignore}}
 ```
 
 ## Cache dependency builds
@@ -80,7 +71,7 @@ In order to avoid that, we can carve out the build of the dependencies into thei
 Copy and paste the following into your `Containerfile`:
 
 ```dockerfile
-{{#include Containerfile.image-layer-caching}}
+{{#include image-layer-caching/Containerfile}}
 ```
 
 We'll walk through it section by section:
@@ -88,7 +79,7 @@ We'll walk through it section by section:
 ### Version numbers
 
 ```dockerfile
-{{#include Containerfile.image-layer-caching:3:6}}
+{{#include image-layer-caching/Containerfile:3:6}}
 ```
 
 Here we just collect all of the version numbers of the various build tools we need into one convenient location at the top of the `Containerfile`. This makes upgrading them much easier.
@@ -96,7 +87,7 @@ Here we just collect all of the version numbers of the various build tools we ne
 ### The chef image
 
 ```dockerfile
-{{#include Containerfile.image-layer-caching:8:17}}
+{{#include image-layer-caching/Containerfile:8:17}}
 ```
 
 The chef image is simply the upstream Rust image we've been using all along with the addition of the `cargo-chef` tool. We use another neat tool, `cargo-binstall` to install a binary copy of `cargo-chef` so we don't have to wait for it to be compiled.
@@ -104,7 +95,7 @@ The chef image is simply the upstream Rust image we've been using all along with
 ### The planner image
 
 ```dockerfile
-{{#include Containerfile.image-layer-caching:19:21}}
+{{#include image-layer-caching/Containerfile:19:21}}
 ```
 
 I can't explain this better than the upstream project:
@@ -116,7 +107,7 @@ The `recipe.json` file it produces is the only input that `cargo chef cook` need
 ### The builder image
 
 ```dockerfile
-{{#include Containerfile.image-layer-caching:23:30}}
+{{#include image-layer-caching/Containerfile:23:30}}
 ```
 
 This is similar to our previous `builder` image except that compilation has been split into two distinct steps:
@@ -127,7 +118,7 @@ This is similar to our previous `builder` image except that compilation has been
 ### The scratch image
 
 ```dockerfile
-{{#include Containerfile.image-layer-caching:32:37}}
+{{#include image-layer-caching/Containerfile:32:37}}
 ```
 
 This is as simple as it was previously. Even though the steps before it have grown a bit more complicated, the end result of them is the same 2 files that need copying to the final image.

@@ -11,7 +11,9 @@ $ cargo init hello-world-ws
     Creating binary (application) package
 note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 $ cd hello-world-ws
-$ cargo add axum@0.8.9 tokio@1.54.1 --no-default-features --features axum@0.8.9/http1,axum@0.8.9/tokio,tokio@1.54.1/rt-multi-thread
+$ cargo add axum@0.8.9 tokio@1.54.1 \
+  --no-default-features \
+  --features axum@0.8.9/http1,axum@0.8.9/tokio,tokio@1.54.1/rt-multi-thread
 ```
 
 > [!NOTE]
@@ -20,27 +22,24 @@ $ cargo add axum@0.8.9 tokio@1.54.1 --no-default-features --features axum@0.8.9/
 Change the auto-generated `src/main.rs` to match [axum's "Hello World" example](https://github.com/tokio-rs/axum/blob/main/examples/hello-world/src/main.rs):
 
 ```rust
-{{#include main.rs}}
+{{#include hello-world-ws/src/main.rs}}
 ```
 
 > [!NOTE]
 > The `bind()` address above is slightly different from Axum's example. When running in a containerised environment, a service listening on `localhost` (`127.0.0.1`) cannot receive network traffic originating from outside the container itself. By binding to `0.0.0.0` instead, the application listens on all interfaces inside its isolated network namespace, allowing it to receive traffic forwarded by the container runtime's ingress routing layer. The `docker run` command below explicitly binds the container's port to the host's loopback interface, meaning it isn't accessible externally.
+>
+> We also call `.unwrap()` on the `axum::serve().await` line to ensure a warning free build whilst keeping the server minimal; we'll replace this with proper error handling, structured logging, and graceful shutdown signals at the end of the chapter.
 
 Copy the `Containerfile` we used from the previous section, making 3 minor adjustments to the filenames on the last few lines:
 
 ```dockerfile
-{{#include Containerfile.hello-web-service}}
+{{#include hello-world-ws/Containerfile}}
 ```
 
-Also copy the Cargo release profile we used from the previous section into the new projects `Cargo.toml`:
+Also copy the Cargo release profile we used from the previous section into the new project's `Cargo.toml`:
 
 ```toml
-[profile.release]
-panic = "abort"
-debug = "line-tables-only"
-split-debuginfo = "packed"
-lto = true
-codegen-units = 1
+{{#include hello-world-ws/Cargo.toml:6:11}}
 ```
 
 Now build, run, and test it:
