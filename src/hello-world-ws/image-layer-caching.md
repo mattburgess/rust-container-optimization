@@ -8,7 +8,7 @@ As explained in Docker's own [Docker build cache](https://docs.docker.com/build/
 
 In order to minimise the amount of work performed during a container build, we therefore need to structure the Containerfile / the image layers, such that we invalidate as few layers as possible as infrequently as possible.
 
-As an example of Docker's build caching at work, let's rebuild the image from scratch by taking advantage of `docker`s' `--no-cache` option:
+As an example of Docker's build caching at work, let's rebuild the image from scratch by taking advantage of `docker`'s `--no-cache` option:
 
 ```shell
 $ time docker build --no-cache -t localhost/hello-world-ws:latest .
@@ -90,7 +90,7 @@ Here we just collect all of the version numbers of the various build tools we ne
 {{#include image-layer-caching/Containerfile:8:17}}
 ```
 
-The chef image is simply the upstream Rust image we've been using all along with the addition of the `cargo-chef` tool. We use another neat tool, `cargo-binstall` to install a binary copy of `cargo-chef` so we don't have to wait for it to be compiled.
+The chef image is simply the upstream Rust image we've been using all along with the addition of the `cargo-chef` tool. We use another neat tool, `cargo-binstall`, to install a binary copy of `cargo-chef` so we don't have to wait for it to be compiled.
 
 ### The planner image
 
@@ -112,7 +112,7 @@ The `recipe.json` file it produces is the only input that `cargo chef cook` need
 
 This is similar to our previous `builder` image except that compilation has been split into two distinct steps:
 
-* We first copy the `recipe.json` file from the `planner` stage and then have `cargo chef cook` use that to build all of the project's dependencies. Note how the only layer before it is the `recipe.json` file. So it doesn't matter whether we change any of our source code or not; the only thing that will trigger `cargo chef cook` to run is a change to `recipe.json` which, in turn, will only change if the project's dependencies change.
+* We first copy the `recipe.json` file from the `planner` stage and then have `cargo chef cook` use that to build all of the project's dependencies. Note how the only layer before it is the `recipe.json` file. So it doesn't matter whether we change any of our source code or not; the only thing that will trigger `cargo chef cook` to run is a change to `recipe.json`, which in turn will only change if the project's dependencies change.
 * Finally we copy the full source code and run `cargo build` as normal. With our dependencies already built (or reused from the cache), this step should be relatively quick.
 
 ### The scratch image
@@ -158,7 +158,7 @@ Note how all steps in the `builder` stage use the cached dependency layers and o
 
 There are 2 optimization opportunities left:
 
-* A change to a single dependency in `Cargo.toml` will cause the `cargo chef cook` layer to rebuild all dependencies; its entire layer is invalidated so has to be rebuilt from scratch
+* A change to a single dependency in `Cargo.toml` will cause the `cargo chef cook` layer to rebuild all dependencies; its entire layer is invalidated, so it has to be rebuilt from scratch
 * Similarly, a change to any of the source files that make up `hello-world-ws` will cause the `cargo build --release` layer to be invalidated and therefore all source will be recompiled even though Rust has the ability to incrementally compile only what's changed.
 
 We'll see how to address both of those issues using the same techniques in the next section.
