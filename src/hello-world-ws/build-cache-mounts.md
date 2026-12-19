@@ -1,16 +1,16 @@
 # Build Cache Mounts
 
-As we saw in the last section, ensuring that the caches of our image layers don't get invalidated can have significant effects on the build time of the container. However, any change to an image layer, regardless of how big or small it is, will cause all of that layer to be rebuilt. This becomes increasingly frustrating as we add more and more dependencies to our app; changing the version, or features, of a single dependency, will cause all dependencies to be rebuilt.
+As we saw in the last section, ensuring that the caches of our image layers don't get invalidated can have significant effects on the build time of the container. However, any change to an image layer, regardless of how big or small it is, will cause all of that layer to be rebuilt. This becomes increasingly frustrating as we add more and more dependencies to our app; changing the version or features of a single dependency will cause all dependencies to be rebuilt.
 
-Docker allows for artifacts to be cached across multiple build invocations; by instructing `cargo chef` and `cargo build` to use that cache, they will only recompile crates that have been changed. Most of the required changes are to the `builder` stage of our `Containerfile`:
+Docker allows for artifacts to be cached across multiple build invocations; by instructing `cargo chef cook` and `cargo build` to use that cache, they will only recompile crates that have been changed, and their downstream dependents. Most of the required changes are to the `builder` stage of our `Containerfile`:
 
 ```Dockerfile
 {{#include ./build-cache-mounts/Containerfile:23:38}}
 ```
 
 * `ENV CARGO_HOME=/var/cache/cargo` - instructs Cargo to use `/var/cache/cargo` for everything it downloads
-* `--mount=type=cache,target=/var/cache/cargo --mount=type=cache,target=/app/target` - tells Docker to create a `/var/cache/cargo` and `/app/target` cache location and mount it for both the `cargo chef` and `cargo build` commands
-* `cp /app/target/... /app` - the final `scratch` image can't see the `/app/target` directory anymore as it's a cache location, so we copy the artifacts we need to a non-cached location.
+* `--mount=type=cache,target=/var/cache/cargo --mount=type=cache,target=/app/target` - tells Docker to create persistent cache locations for `/var/cache/cargo` and `/app/target` and mount them for both the `cargo chef cook` and `cargo build` commands
+* `cp /app/target/... /app` - the cache mounts only exist for the duration of the `RUN` steps that specify them. As such, the final `scratch` image can't see the `/app/target` directory, so we copy the artifacts we need to a non-cached location.
 
 Finally, the `scratch` image needs a trivial change to copy the artifacts from the new location:
 
@@ -49,4 +49,4 @@ user 0m14.862s
 sys 0m1.684s
 ```
 
-Note that, as expected, only the `axum` crate and our `hello-world-ws` crate were recompiled.
+Note that, as expected, only the `axum` crate and our `hello-world-ws` crate (as the only downstream dependent of `axum`) were recompiled.
