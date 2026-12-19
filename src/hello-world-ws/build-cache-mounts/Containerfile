@@ -14,9 +14,6 @@ RUN /usr/lib/apt/apt-helper download-file "https://github.com/cargo-bins/cargo-b
     && tar -C /usr/local/bin -xzf /tmp/cargo-binstall.tgz \
     && rm /tmp/cargo-binstall.tgz
 RUN cargo binstall --disable-telemetry -y cargo-chef@${CARGO_CHEF_VERSION}
-RUN apt-get update && \
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends musl-dev && \
-    rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 FROM chef AS planner
@@ -24,17 +21,25 @@ COPY . .
 RUN cargo chef prepare --recipe-path recipe.json
 
 FROM chef AS builder
+ENV CARGO_HOME=/var/cache/cargo
 RUN rustup target add x86_64-unknown-linux-musl
 # Build dependencies
 COPY --from=planner /app/recipe.json recipe.json
-RUN cargo chef cook --release --target=x86_64-unknown-linux-musl --recipe-path recipe.json
+RUN --mount=type=cache,target=/var/cache/cargo \
+    --mount=type=cache,target=/app/target \
+    cargo chef cook --release --target=x86_64-unknown-linux-musl --recipe-path recipe.json
 # Build app
 COPY . .
-RUN cargo build --release --target=x86_64-unknown-linux-musl
+RUN --mount=type=cache,target=/var/cache/cargo \
+    --mount=type=cache,target=/app/target \
+    cargo build --release --target=x86_64-unknown-linux-musl && \
+    cp /app/target/x86_64-unknown-linux-musl/release/hello-world-ws \
+    /app/target/x86_64-unknown-linux-musl/release/hello-world-ws.dwp \
+    /app
 
 FROM scratch
 COPY --from=builder \
-    /app/target/x86_64-unknown-linux-musl/release/hello-world-ws \
-    /app/target/x86_64-unknown-linux-musl/release/hello-world-ws.dwp \
+    /app/hello-world-ws \
+    /app/hello-world-ws.dwp \
     /
 ENTRYPOINT [ "/hello-world-ws" ]

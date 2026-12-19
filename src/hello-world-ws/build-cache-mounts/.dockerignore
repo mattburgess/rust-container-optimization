@@ -1,0 +1,10 @@
+# Prevent cache-busting Docker layers by omitting unrelated files from the
+# build context
+
+# Ignore everything by default
+*
+
+# Allow just enough for the Rust code to build
+!Cargo.toml
+!Cargo.lock
+!src/
