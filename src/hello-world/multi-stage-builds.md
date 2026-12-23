@@ -81,10 +81,10 @@ Excellent, it works again! But what about the size?
 ```shell
 $ docker image ls -a localhost/hello-world:latest
 REPOSITORY             TAG         IMAGE ID      CREATED        SIZE
-localhost/hello-world  latest      fd31f13955bf  2 minutes ago  3.73 MB
+localhost/hello-world  latest      fd31f13955bf  2 minutes ago  3.12 MB
 ```
 
-Just under 4MiB. Definitely not bad compared to the 1.69GiB initial image, but there's still room for improvement. The above approach has a couple of drawbacks:
+Just over 3MiB. Definitely not bad compared to the 1.69GiB initial image, but there's still room for improvement. The above approach has a couple of drawbacks:
 
 1. We need to keep track of which dynamic libraries our binary depends on and add the relevant `COPY` directives to the `Containerfile`; as we add more Rust dependencies (crates) then that list may well grow, e.g. pulling in SSL or database client libraries.
 1. We copy the whole of each dynamic library even if we only use a small portion of its functionality. e.g. `libc.so.6` comprises 2.0MB of our total 3.73MB image size.

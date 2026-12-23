@@ -50,3 +50,5 @@ sys 0m1.684s
 ```
 
 Note that, as expected, only the `axum` crate and our `hello-world-ws` crate (as the only downstream dependent of `axum`) were recompiled.
+
+The same `/app/target` cache mount also addresses the second optimization opportunity from the previous chapter. While Cargo disables intra-crate incremental compilation by default for release builds, persisting the target directory across builds means Cargo still skips recompiling unchanged internal crates whenever your project grows into a multi-crate workspace.

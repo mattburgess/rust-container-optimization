@@ -22,10 +22,10 @@ Hello, world!
 
 $ docker image ls -a localhost/hello-world:latest
 REPOSITORY             TAG         IMAGE ID      CREATED        SIZE
-localhost/hello-world  latest      f6e9a5a631f4  9 seconds ago  1.47MB
+localhost/hello-world  latest      f6e9a5a631f4  9 seconds ago  895kB
 ```
 
-And there we have it; a fully statically linked binary at just under 1.5MiB.
+And there we have it; a fully statically linked binary at just under 1MiB.
 
 Astute readers may have realised that back in [Implicit Rust Version](./dependencies.md#implicit-rust-version) we mentioned that the Rust image is available in an Alpine Linux variant, which natively targets the `musl` C library. So, why do we go to the trouble of cross-compiling here, instead of just using the Alpine variant?
 

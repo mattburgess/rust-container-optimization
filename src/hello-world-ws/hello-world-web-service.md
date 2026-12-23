@@ -61,10 +61,10 @@ With all of those dependencies added, how's the container size looking?
 ```shell
 $ docker image ls localhost/hello-world-ws:latest
 REPOSITORY                TAG         IMAGE ID      CREATED         SIZE
-localhost/hello-world-ws  latest      326936a8aeca  43 seconds ago  4.32 MB
+localhost/hello-world-ws  latest      326936a8aeca  43 seconds ago  2.47 MB
 ```
 
-While the build times and image size have increased quite substantially (~10x and ~3x respectively), that's somewhat expected; a web service is considerably more complex than our previous "Hello World" command line app.
+While the build times and image size have increased quite substantially (~10x and ~2.75x respectively), that's somewhat expected; a web service is considerably more complex than our previous "Hello World" command line app.
 
 Somewhat more concerning, though, is that if you make a single line change to the code (e.g. making it print `<h1>Hi, World!</h1>` instead), you'll notice that Cargo builds everything, including our dependencies, from scratch! The next section will address that inefficiency.
 

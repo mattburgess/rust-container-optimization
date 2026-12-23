@@ -4,10 +4,7 @@ COPY . .
 RUN cargo build --release
 
 FROM scratch
-COPY --from=builder \
-    /target/release/hello-world \
-    /target/release/hello-world.dwp \
-    /
+COPY --from=builder /target/release/hello-world /
 COPY --from=builder \
     /lib/x86_64-linux-gnu/libgcc_s.so.1 \
     /lib/x86_64-linux-gnu/libc.so.6 \

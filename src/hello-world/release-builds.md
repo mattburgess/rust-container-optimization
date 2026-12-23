@@ -21,11 +21,16 @@ Using `abort` instead of the default `unwind` removes structural constraints tha
 
 ### `debug = "line-tables-only"`
 
-The default for the `release` profile is `debug = false`, which strips all debug-related information from the binary, which also includes human-readable file and line information that would otherwise appear in crash logs. Setting this to `line-tables-only` retains the absolute minimum amount of debug information required to produce meaningful backtraces with filenames and line numbers, without bloating the binary size with variable or type metadata. If the application crashes in production then this information alongside other telemetry (metrics, logs, and traces) can prove invaluable in understanding the root cause.
+The default for the `release` profile is `debug = false`, which strips all debug-related information from the binary, which also includes human-readable file and line information that would otherwise appear in crash logs. Setting this to `line-tables-only` instructs the compiler to generate the minimum DWARF metadata required to map instructions back to source filed and line numbers, while omitting heavier variable and type metadata. If the application panics in production, those filenames and line numbers, alongside other telemetry (metrics, logs, and traces), can prove invaluable in understanding the root cause.
 
 ### `split-debuginfo = "packed"`
 
-Instead of retaining the above debug information in the binary itself, this option tells the compiler to save the information to a separate file. This generally reduces the size of the image as the information is stored more efficiently in the split out file than in the binary itself.
+Even with `line-tables-only`, the compiler still generates DWARF compilation-unit metadata alongside the line-number tables. Setting `split-debuginfo = "packed"` partitions that output into two places:
+
+* The executable binary retains lightweight DWARF "skeleton" units containing the line-number tables.
+* A separate .dwp file (DWARF Package) receives the bulkier compilation-unit and inline-function metadata.
+
+Crucially, Rust's runtime backtrace handler (`RUST_BACKTRACE=1`) resolves filenames and line numbers directly from the skeleton units embedded in the executable, it does not need the `.dwp` file at runtime. That means when we move to multi-stage builds, we can omit the `.dwp` file from our final container image to save substantial space while still getting full file-and-line stack traces in our logs. The `.dwp` file can optionally be archived during CI for deeper post-mortem debugging with gdb or lldb.
 
 ### `lto = true`
 
@@ -68,13 +73,11 @@ And what about its size?
 
 ```shell
 $ docker run -it --entrypoint /bin/sh localhost/hello-world:latest \
-     -c 'ls -lh /target/release/hello-world*'
+     -c 'ls -lh /target/release/hello-world'
   -rwxr-xr-x. 2 root root 689K Oct 22 19:51 /target/release/hello-world
-  -rw-r--r--. 1 root root   42 Oct 22 19:51 /target/release/hello-world.d
-  -rw-r--r--. 2 root root 591K Oct 22 19:51 /target/release/hello-world.dwp
 ```
 
-We've shrunk the binary from 4.4MiB -> 1.25MiB (taking the split debuginfo file into account), representing a ~72% improvement while maintaining reasonable debugging and speed optimizations for production use.
+We've shrunk the binary from 4.4MiB -> 629KiB, representing a ~85% improvement while maintaining reasonable debugging and speed optimizations for production use.
 
 The image itself is still massive though:
 

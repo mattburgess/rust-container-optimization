@@ -5,8 +5,5 @@ COPY . .
 RUN cargo build --release --target=x86_64-unknown-linux-musl
 
 FROM scratch
-COPY --from=builder \
-    /target/x86_64-unknown-linux-musl/release/hello-world \
-    /target/x86_64-unknown-linux-musl/release/hello-world.dwp \
-    /
+COPY --from=builder /target/x86_64-unknown-linux-musl/release/hello-world /
 ENTRYPOINT [ "/hello-world" ]
