@@ -40,7 +40,7 @@ warning: `hello-world-ws` (manifest) generated 1 warning
    Compiling axum v0.8.8
    Compiling hello-world-ws v0.0.1 (/app)
 ...
-[3/4] STEP 7/7: RUN --mount=type=cache,target=/var/cache/cargo     --mount=type=cache,target=/app/target     cargo build --release --target=x86_64-unknown-linux-musl &&     cp /app/target/x86_64-unknown-linux-musl/release/hello-world-ws     /app/target/x86_64-unknown-linux-musl/release/hello-world-ws.dwp     /app
+[3/4] STEP 7/7: RUN --mount=type=cache,target=/var/cache/cargo     --mount=type=cache,target=/app/target     cargo build --release --target=x86_64-unknown-linux-musl &&     cp /app/target/x86_64-unknown-linux-musl/release/hello-world-ws /app
    Compiling hello-world-ws v0.1.0 (/app)
     Finished `release` profile [optimized + debuginfo] target(s) in 8.40s
 ...

@@ -12,7 +12,7 @@ Note that the build process remains the same as before:
 
 ```shell
 $ docker build -t localhost/hello-world:latest .
-[1/2] STEP 1/3: FROM public.ecr.aws/docker/library/rust:1.100.1-slim-trixie AS build
+[1/2] STEP 1/3: FROM public.ecr.aws/docker/library/rust:1.101.0-slim-trixie AS build
 [1/2] STEP 2/3: COPY . .
 --> fd4b02e7ac79
 [1/2] STEP 3/3: RUN cargo build --release
@@ -20,7 +20,7 @@ $ docker build -t localhost/hello-world:latest .
     Finished `release` profile [optimized + debuginfo] target(s) in 2.22s
 --> c4989fbdf675
 [2/2] STEP 1/3: FROM scratch
-[2/2] STEP 2/3: COPY --from=build     target/release/hello-world     target/release/hello-world.dwp     /
+[2/2] STEP 2/3: COPY --from=build     target/release/hello-world /
 --> d094873dcc01
 [2/2] STEP 3/3: ENTRYPOINT [ "/hello-world" ]
 [2/2] COMMIT localhost/hello-world:latest
@@ -28,7 +28,7 @@ $ docker build -t localhost/hello-world:latest .
 Successfully tagged localhost/hello-world:latest
 ```
 
-The image is now incredibly small, and as we'd expect given the `Containerfile` above, the same size as our combined binary + debuginfo:
+The image is now incredibly small, and as we'd expect given the `Containerfile` above, the same size as our binary:
 
 ```shell
 $ docker image ls -a localhost/hello-world:latest

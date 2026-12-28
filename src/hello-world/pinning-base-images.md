@@ -48,7 +48,7 @@ And the results?
 
 ```shell
 $ docker build -t localhost/hello-world:latest .
-STEP 1/4: FROM public.ecr.aws/docker/library/rust:1.100.1-slim-trixie
+STEP 1/4: FROM public.ecr.aws/docker/library/rust:1.101.0-slim-trixie
 STEP 2/4: COPY . .
 STEP 3/4: RUN cargo build --release
 STEP 4/4: ENTRYPOINT [ "/target/release/hello-world" ]
