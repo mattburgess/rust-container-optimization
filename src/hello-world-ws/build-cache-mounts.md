@@ -10,9 +10,9 @@ Docker allows for artifacts to be cached across multiple build invocations; by i
 
 * `ENV CARGO_HOME=/var/cache/cargo` - instructs Cargo to use `/var/cache/cargo` for everything it downloads
 * `--mount=type=cache,target=/var/cache/cargo --mount=type=cache,target=/app/target` - tells Docker to create persistent cache locations for `/var/cache/cargo` and `/app/target` and mount them for both the `cargo chef cook` and `cargo build` commands
-* `cp /app/target/... /app` - the cache mounts only exist for the duration of the `RUN` steps that specify them. As such, the final `scratch` image can't see the `/app/target` directory, so we copy the artifacts we need to a non-cached location.
+* `cp /app/target/... /app` - the cache mounts only exist for the duration of the `RUN` steps that specify them. As such, the final `scratch` image can't see the `/app/target` directory, so we copy the binary to a non-cached location.
 
-Finally, the `scratch` image needs a trivial change to copy the artifacts from the new location:
+Finally, the `scratch` image needs a trivial change to copy the binary from the new location:
 
 ```Dockerfile
 {{#include ./build-cache-mounts/Containerfile:40:45}}

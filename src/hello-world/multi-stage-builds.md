@@ -12,7 +12,7 @@ Note that the build process remains the same as before:
 
 ```shell
 $ docker build -t localhost/hello-world:latest .
-[1/2] STEP 1/3: FROM public.ecr.aws/docker/library/rust:1.101.0-slim-trixie AS build
+[1/2] STEP 1/3: FROM ghcr.io/rust-lang/rust:1.101.0-slim-trixie AS build
 [1/2] STEP 2/3: COPY . .
 --> fd4b02e7ac79
 [1/2] STEP 3/3: RUN cargo build --release
@@ -33,7 +33,7 @@ The image is now incredibly small, and as we'd expect given the `Containerfile` 
 ```shell
 $ docker image ls -a localhost/hello-world:latest
 REPOSITORY             TAG         IMAGE ID      CREATED        SIZE
-localhost/hello-world  latest      d93833c4e004  3 minutes ago  1.31MB
+localhost/hello-world  latest      d93833c4e004  3 minutes ago  710kB
 ```
 
 Unfortunately, there's just one minor problem...it doesn't actually work:
