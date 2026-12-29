@@ -11,9 +11,9 @@ $ cargo init hello-world-ws
     Creating binary (application) package
 note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 $ cd hello-world-ws
-$ cargo add axum@0.8.9 tokio@1.54.1 \
+$ cargo add axum@0.8.9 tokio@1.55.1 \
   --no-default-features \
-  --features axum@0.8.9/http1,axum@0.8.9/tokio,tokio@1.54.1/rt-multi-thread
+  --features axum@0.8.9/http1,axum@0.8.9/tokio,tokio@1.55.1/rt-multi-thread
 ```
 
 > [!NOTE]
