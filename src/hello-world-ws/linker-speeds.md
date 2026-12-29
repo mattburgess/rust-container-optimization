@@ -33,7 +33,7 @@ In order to override the default linker with `mold` we need to first ensure that
 ```
 
 > [!NOTE]
-> We use the `x86_64-linux` tarball for `mold` above instead of the `x86_64-linux-musl` tarball. The linker executes on the **host** Debian container which uses Glibc.
+> We use the `x86_64-linux` tarball for `mold` above instead of the `x86_64-linux-musl` tarball. The linker executes on the **host** Debian container, which uses Glibc.
 
 Now, configure `cargo` to invoke `mold` instead of the default linker. Create a new file, `.cargo/config.toml` with the following contents:
 
@@ -43,7 +43,7 @@ Now, configure `cargo` to invoke `mold` instead of the default linker. Create a 
 
 > [!NOTE]
 >
-> * `RUSTFLAGS` takes precedence over `.cargo/config.toml`. If you specify `RUSTFLAGS="-C link-arg=-Wl,--stats"` to get timing stats after configuring the linker via `.cargo/config.toml` as above then Cargo will silently fall back to GNUs `ld`. Passing `RUSTFLAGS="-C link-arg=-Wl,--stats,-fuse-ld=mold"` will get you accurate timings for the new linker
+> * `RUSTFLAGS` takes precedence over `.cargo/config.toml`. If you specify `RUSTFLAGS="-C link-arg=-Wl,--stats"` to get timing stats after configuring the linker via `.cargo/config.toml` as above then Cargo will silently fall back to GNU's `ld`. Passing `RUSTFLAGS="-C link-arg=-fuse-ld=mold -C link-arg=-Wl,--perf"` will invoke `mold` and print its timing breakdown.
 > * `.cargo/config.toml` is copied **after** `cargo chef cook` has been run, so the `mold` linker is only invoked for linking of the final binary; build scripts that are compiled during `cargo chef cook` will still use `ld`.
 > * You can verify that `mold` was used by using `readelf -p .comment /app/hello-world-ws` as the last step in the `builder` stage of the `Containerfile`. Its output will be similar to the following:
 >
