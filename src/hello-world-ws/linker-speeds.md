@@ -47,7 +47,9 @@ Now, configure `cargo` to invoke `mold` instead of the default linker. Create a 
 > * `.cargo/config.toml` is copied **after** `cargo chef cook` has been run, so the `mold` linker is only invoked for linking of the final binary; build scripts that are compiled during `cargo chef cook` will still use `ld`.
 > * You can verify that `mold` was used by using `readelf -p .comment /app/hello-world-ws` as the last step in the `builder` stage of the `Containerfile`. Its output will be similar to the following:
 >
+> ```shell
 >   String dump of section '.comment':
 >     [     0]  rustc version 1.101.0 (4fe83d837 2026-12-22)
 >     [    2d]  GCC: (GNU) 9.4.0
 >     [    3f]  mold 3.1.0 (8293c8b8f50c0fddb35cfb02ec1af445732841c0; compatible with GNU ld)
+> ```
